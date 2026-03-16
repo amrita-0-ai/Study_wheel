@@ -1,0 +1,40 @@
+import random
+
+class WeightedPicker:
+    def __init__(self, items):
+        self.items = [t[0] for t in items]
+        self.base_weights = {t[0]: t[1] for t in items}
+        self.round = 0
+        self.last_picked = {item: -1 for item in self.items}
+
+    def get_weights(self):
+        raw_weights = []
+
+        for item in self.items:
+            time_since = self.round - self.last_picked[item]
+            weight = self.base_weights[item] + (time_since + 1)
+            raw_weights.append(weight)
+
+        total = sum(raw_weights)
+        probs = [w / total for w in raw_weights]
+        return probs
+
+    def pick(self):
+
+        weights = self.get_weights()
+
+        choice = random.choices(
+            self.items,
+            weights=weights,
+            k=1
+        ) [0]
+
+        self.last_picked[choice] = self.round
+        self.round += 1
+        return choice
+
+
+topics = [("GEA1000", 2), ("ME2162", 2),("ME2105", 2), ("ME2134", 2), ("DTK1234", 1), ('EE2211', 2)]
+picker = WeightedPicker(topics)
+for _ in range(5):
+    print(picker.pick())
